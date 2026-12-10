@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./campaign": "./src/campaign.ts",
+    "./atlas": "./src/atlas.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -15,10 +17,16 @@
   "dependencies": {
     "@civa/game-config": "workspace:*",
     "@civa/hex-core": "workspace:*",
-    "@civa/shared-types": "workspace:*"
+    "@civa/shared-types": "workspace:*",
+    "d3-geo": "^3.1.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "@types/geojson": "^7946.0.15",
+    "@types/d3-geo": "^3.1.0",
+    "@types/topojson-client": "^3.1.5"
   }
 }

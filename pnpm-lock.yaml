@@ -50,6 +50,9 @@ importers:
       '@civa/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
+      '@civa/sim-core':
+        specifier: workspace:*
+        version: link:../../packages/sim-core
       '@civa/test-harness':
         specifier: workspace:*
         version: link:../../packages/test-harness
@@ -183,7 +186,25 @@ importers:
       '@civa/shared-types':
         specifier: workspace:*
         version: link:../shared-types
+      d3-geo:
+        specifier: ^3.1.1
+        version: 3.1.1
+      topojson-client:
+        specifier: ^3.1.0
+        version: 3.1.0
+      world-atlas:
+        specifier: ^2.0.2
+        version: 2.0.2
     devDependencies:
+      '@types/d3-geo':
+        specifier: ^3.1.0
+        version: 3.1.0
+      '@types/geojson':
+        specifier: ^7946.0.15
+        version: 7946.0.16
+      '@types/topojson-client':
+        specifier: ^3.1.5
+        version: 3.1.5
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -261,6 +282,9 @@ importers:
       '@civa/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
+      '@civa/sim-core':
+        specifier: workspace:*
+        version: link:../../packages/sim-core
       socket.io:
         specifier: ^4.8.1
         version: 4.8.3

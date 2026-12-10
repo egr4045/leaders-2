@@ -86,11 +86,25 @@ export const LobbyScreen = (): JSX.Element => {
     })();
   }, [account?.accountId]);
 
+  if (new URLSearchParams(location.search).get('play')==='room' && !account) return <RoomLogin />;
   if (!account) return <AuthScreen />;
   if (!selectedGame) return <HubScreen />;
   if (selectedGame === 'civa') return <CivaLobby />;
   return <HubScreen />;
 };
+
+function RoomLogin(){
+  const platform=usePlatformStore();
+  const [name,setName]=useState('');
+  return <div style={shell}><form className="civa-panel" style={{padding:24,width:340,display:'grid',gap:14}} onSubmit={async e=>{
+    e.preventDefault();if(!name.trim())return;
+    platform.selectGame('civa');await platform.login(name.trim());
+  }}>
+    <h1>CIVA</h1><label>Имя в комнате<input style={inputStyle} value={name} onChange={e=>setName(e.target.value)} required maxLength={32}/></label>
+    <button style={primaryBtn} disabled={platform.status==='logging-in'}>Войти в лобби</button>
+    {platform.error && <span role="alert">{platform.error}</span>}
+  </form></div>;
+}
 
 const Err = ({ error }: { error: string | null }): JSX.Element | null =>
   error ? (
@@ -383,6 +397,7 @@ const RoomView = ({ room, myAccountId }: { room: lobby.LobbyRoom; myAccountId: s
           >
             {me?.ready ? '✓ Ready' : 'Ready up'}
           </button>
+          {isHost && room.players.length < room.maxPlayers && <button onClick={useLobbyStore.getState().addBot}>+ Бот</button>}
           {isHost && (
             <button
               onClick={() => start()}

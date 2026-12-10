@@ -36,7 +36,7 @@ export const HubScreen = (): JSX.Element => {
   }, []);
   
   // Local state for library navigation (doesn't start the game yet)
-  const [viewedGameId, setViewedGameId] = useState<string | null>(GAMES[0].id);
+  const [viewedGameId, setViewedGameId] = useState<string | null>(GAMES[0]?.id ?? null);
   const [activeTab, setActiveTab] = useState<'store' | 'library' | 'community' | 'contact' | 'profile'>('library');
 
   const handlePlay = (g: GameInfo): void => {
@@ -108,11 +108,7 @@ export const HubScreen = (): JSX.Element => {
                 <div style={{ fontWeight: 700, color: '#dcdedf' }}>{me?.displayName || 'Загрузка...'}</div>
               </div>
               <div style={{ width: 24, height: 24, borderRadius: 4, background: '#3d4450', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {me?.avatarUrl ? (
-                  <img src={me.avatarUrl} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                ) : (
-                  <span style={{ fontSize: 14, color: '#8f98a0' }}>👤</span>
-                )}
+                <span style={{ fontSize: 14, color: '#8f98a0' }}>{me?.displayName[0] ?? '👤'}</span>
               </div>
             </div>
           </div>

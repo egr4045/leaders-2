@@ -1,3 +1,4 @@
+import type { CampaignView } from '@civa/sim-core/campaign';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import { io as ioc, type Socket as ClientSocket } from 'socket.io-client';
@@ -26,6 +27,7 @@ const startServer = (graceMs = 50): Promise<number> => {
     logger: createCapturingLogger(),
     corsOrigin: '*',
     graceMs,
+    autostartMs: 3000,
   });
   return new Promise((r) => server!.httpServer.listen(0, () => r((server!.httpServer.address() as AddressInfo).port)));
 };
@@ -152,5 +154,37 @@ describe('lobby', () => {
     c1b.emit(lobby.C2S.getState, {});
     const seen = await seenP;
     expect(seen.players).toHaveLength(1); // still one seat
+  });
+
+  it('keeps orders private, resolves once and restores the current year on reconnect',async()=>{
+    const port=await startServer(1000);
+    const a=await connect(port,'camp-a','A');
+    const b=await connect(port,'camp-b','B');
+    const nextView=(socket:ClientSocket)=>new Promise<CampaignView>(r=>socket.once(lobby.S2C.campaign,r));
+    let state=waitRoom(a);
+    a.emit(lobby.C2S.create,{autostart:false});
+    const {id}=await state;
+    state=waitRoom(b,r=>r?.players.length===2); b.emit(lobby.C2S.join,{roomId:id});await state;
+    state=waitRoom(a,r=>player(r,'camp-a')?.nation==='russia');a.emit(lobby.C2S.pickNation,{nation:'russia'});await state;
+    state=waitRoom(b,r=>player(r,'camp-b')?.nation==='usa');b.emit(lobby.C2S.pickNation,{nation:'usa'});await state;
+    state=waitRoom(a,r=>!!player(r,'camp-a')?.ready);a.emit(lobby.C2S.ready,{ready:true});await state;
+    state=waitRoom(b,r=>!!player(r,'camp-b')?.ready);b.emit(lobby.C2S.ready,{ready:true});await state;
+    let av=nextView(a),bv=nextView(b);
+    a.emit(lobby.C2S.start,{});
+    const initial=await av;await bv;
+    const at=initial.game.factions.find(f=>f.nation==='russia')!.army;
+    const order={session:initial.session,year:1,plan:{development:{kind:'concession',at},move:null}};
+    av=nextView(a);bv=nextView(b);a.emit(lobby.C2S.orders,order);
+    expect((await av).mine?.development?.kind).toBe('concession');
+    expect((await bv).mine).toBeNull();
+    av=nextView(a);bv=nextView(b);b.emit(lobby.C2S.orders,{...order,plan:{development:null,move:null}});
+    expect((await av).game.year).toBe(2);
+    const after=await bv;
+    expect(after.game.factions.find(f=>f.nation==='russia')!.cities[0]!.oil).toBe('concession');
+    const denied=waitError(a);a.emit(lobby.C2S.orders,order);expect((await denied).code).toBe('conflict');
+    b.close();
+    const reconnect=await connect(port,'camp-b','B');
+    const restored=nextView(reconnect);reconnect.emit(lobby.C2S.getState,{});
+    expect((await restored).game).toEqual(after.game);
   });
 });

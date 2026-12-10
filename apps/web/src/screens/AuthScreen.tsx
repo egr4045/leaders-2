@@ -1,3 +1,4 @@
+import { useCampaign } from '../state/campaignStore.js';
 import { useState, type CSSProperties } from 'react';
 import { usePlatformStore } from '../platform/platformStore.js';
 
@@ -132,6 +133,8 @@ export const AuthScreen = (): JSX.Element => {
             ⚠ {error}
           </div>
         )}
+        <button className="practice-entry" onClick={()=>useCampaign.getState().start('russia',true)}>Играть с ботами</button>
+        <a className="room-entry" href="?play=room">Сетевая партия с друзьями</a>
       </div>
     </div>
   );

@@ -60,6 +60,31 @@ button {
   pointer-events: none; /* panels re-enable pointer events individually */
 }
 
+.civa-map-zoom {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  padding: 3px;
+}
+.civa-map-zoom button {
+  width: 32px;
+  height: 32px;
+  font-size: 19px;
+}
+.civa-map-zoom button:hover,
+.civa-map-zoom button:focus-visible {
+  background: var(--c-accent-muted);
+  border-radius: 6px;
+}
+
+.civa-feed-toggle { display: none; }
+@media (max-width: 1049px) {
+  .civa-feed-toggle { display: block; align-self: flex-end; padding: 6px 12px; }
+  .civa-feed[data-expanded="false"] > div { display: none !important; }
+}
+
 .civa-panel {
   background: var(--c-panel);
   border: 1px solid var(--c-panel-border);

@@ -2,7 +2,7 @@ import { useClientStore } from '../state/clientStore.js';
 import { ErrorBoundary } from './ErrorBoundary.js';
 import { PixiMap } from '../map/PixiMap.js';
 import { LobbyScreen } from '../screens/LobbyScreen.js';
-import { YearScreen } from '../screens/YearScreen.js';
+import { CampaignScreen } from '../screens/CampaignScreen.js';
 import { AssemblyScreen } from '../screens/AssemblyScreen.js';
 import { FinaleScreen } from '../screens/FinaleScreen.js';
 import { DevPhaseSwitcher } from './DevPhaseSwitcher.js';
@@ -29,7 +29,7 @@ export const GameShell = (): JSX.Element => {
 
       <div className="civa-overlay-layer">
         {phase === 'lobby' && <LobbyScreen />}
-        {phase === 'year' && <YearScreen />}
+        {phase === 'year' && <CampaignScreen />}
         {phase === 'assembly' && <AssemblyScreen />}
         {phase === 'finale' && <FinaleScreen />}
       </div>

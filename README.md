@@ -29,6 +29,12 @@ corepack pnpm build
 corepack pnpm test
 ```
 
+## Play the base campaign
+
+For a solo match, run `corepack pnpm --filter @civa/web dev` and open `/?play=solo` on the printed URL. The CIVA menu starts a new match with any of the eight nations. The browser remembers the current solo game.
+
+For a room, also run `corepack pnpm --filter @civa/auth start` and `corepack pnpm --filter @civa/lobby start` in separate terminals. Open `/?play=room`, create a room and have the other players join it. Two seats are sufficient. The host can add bots. Vite proxies auth and lobby connections to ports 8081 and 8082. Set `CIVA_DEV_AUTH_PORT` and `CIVA_DEV_LOBBY_PORT` on Vite when using different backend ports. [Campaign rules](docs/DESIGN.md)
+
 ## Layout
 
 ```

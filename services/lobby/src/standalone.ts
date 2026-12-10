@@ -22,6 +22,7 @@ const { httpServer } = createLobbyServer({
   logger,
   corsOrigin: config.corsOrigin,
   graceMs: config.graceMs,
+  autostartMs: config.autostartMs,
 });
 
 httpServer.listen(config.port, () => logger.info('listening (standalone)', { port: config.port }));

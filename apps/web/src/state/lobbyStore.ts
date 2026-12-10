@@ -1,3 +1,5 @@
+import type { CampaignView, NationId } from '@civa/sim-core/campaign';
+import {useCampaign} from './campaignStore.js';
 /**
  * CIVA lobby store. Owns the Socket.io connection to the CIVA lobby service and mirrors the
  * server-authoritative lobby state. Platform login lives in `platformStore`; here we just take the
@@ -39,6 +41,7 @@ interface LobbyUIState {
   pickNation: (nation: string | null) => void;
   setReady: (ready: boolean) => void;
   start: () => void;
+  addBot: () => void;
 }
 
 export const useLobbyStore = create<LobbyUIState>((set, get) => ({
@@ -83,12 +86,20 @@ export const useLobbyStore = create<LobbyUIState>((set, get) => ({
     socket.on('disconnect', () => set({ status: 'connecting' }));
     socket.on('connect_error', (err: Error) => set({ status: 'error', error: err.message }));
 
+    socket.on(lobby.S2C.campaign, (v:CampaignView)=>{
+      const state=get();
+      const n=state.room?.players.find(p=>p.accountId===state.me?.accountId)?.nation;
+      if(n)useCampaign.getState().receive(v,n as NationId,(session,year,plan)=>emit(lobby.C2S.orders,{session,year,plan}));
+    });
     socket.on(lobby.S2C.rooms, (p: lobby.RoomsEvent) => set({ rooms: p.rooms }));
     socket.on(lobby.S2C.state, (p: lobby.StateEvent) => {
       set({ room: p.room });
-      if (p.room?.status === 'started') useClientStore.getState().setPhase('year');
+      if(!p.room && useCampaign.getState().view && !useCampaign.getState().practice){
+        useCampaign.getState().clear();
+        useClientStore.getState().setPhase('lobby');
+      }
     });
-    socket.on(lobby.S2C.started, () => useClientStore.getState().setPhase('year'));
+
     socket.on(lobby.S2C.error, (e: ProtocolError) => {
       set({ error: e.message });
       window.setTimeout(() => set((s) => (s.error === e.message ? { error: null } : {})), 3500);
@@ -111,4 +122,5 @@ export const useLobbyStore = create<LobbyUIState>((set, get) => ({
   pickNation: (nation) => emit(lobby.C2S.pickNation, { nation }),
   setReady: (ready) => emit(lobby.C2S.ready, { ready }),
   start: () => emit(lobby.C2S.start, {}),
+  addBot: () => emit(lobby.C2S.addBot, {}),
 }));

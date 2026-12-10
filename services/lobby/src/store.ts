@@ -22,6 +22,8 @@ export interface PlayerRecord {
 }
 
 export interface RoomRecord {
+  campaign?: import('@civa/sim-core/campaign').Campaign;
+  orders?: Partial<Record<import('@civa/sim-core/campaign').NationId,import('@civa/sim-core/campaign').Plan>>;
   id: string;
   name: string;
   hostAccountId: string;

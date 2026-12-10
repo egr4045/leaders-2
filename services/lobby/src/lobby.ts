@@ -1,3 +1,4 @@
+import { newCampaign, type NationId } from '@civa/sim-core/campaign';
 /**
  * Lobby core logic — pure operations over the store with server-authoritative validation. No
  * socket.io here; the server layer wires these to events and broadcasts the results. Illegal
@@ -53,6 +54,8 @@ const humanCount = (room: RoomRecord): number =>
 export const beginGame = (room: RoomRecord, sessionId: string): void => {
   room.status = 'started';
   room.sessionId = sessionId;
+  room.campaign = newCampaign([...room.players.values()].map(p => p.nation as NationId));
+  room.orders = {};
   delete room.countdown;
 };
 
@@ -186,6 +189,7 @@ export const addBot = (store: LobbyStore, accountId: string): RoomRecord => {
 
 export const removeBot = (store: LobbyStore, accountId: string, botId: string): RoomRecord => {
   const room = requireHost(store, accountId);
+  if (room.status !== 'waiting') throw new ContractError('conflict', 'game already started');
   const bot = room.players.get(botId);
   if (!bot || !bot.isBot) throw new ContractError('not_found', 'no such bot');
   room.players.delete(botId);

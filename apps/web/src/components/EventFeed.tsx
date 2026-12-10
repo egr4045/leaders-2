@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useClientStore } from '../state/clientStore.js';
 import { mockFeed, type FeedKind } from '../mock/playerState.js';
 
@@ -11,8 +12,11 @@ const KIND_STYLE: Record<FeedKind, { color: string; icon: string }> = {
 /** Right-side event ribbon (section 8): combat results, intercepts, trade offers, world events. */
 export const EventFeed = (): JSX.Element => {
   const openP2P = useClientStore((s) => s.openP2P);
+  const [expanded, setExpanded] = useState(false);
   return (
     <div
+      className="civa-feed"
+      data-expanded={expanded}
       style={{
         position: 'absolute',
         right: 12,
@@ -25,6 +29,9 @@ export const EventFeed = (): JSX.Element => {
         overflowY: 'auto',
       }}
     >
+      <button className="civa-panel civa-feed-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        Events · {mockFeed.length} {expanded ? '▴' : '▾'}
+      </button>
       {mockFeed.map((e) => {
         const s = KIND_STYLE[e.kind];
         const clickable = e.kind === 'trade';

@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 
-export interface MenuItem {
+export type MenuItem = { separator: true; action?: () => void } | {
   label: string;
   action: () => void;
   disabled?: boolean;
-  separator?: boolean;
+  separator?: false;
   danger?: boolean;
 }
 

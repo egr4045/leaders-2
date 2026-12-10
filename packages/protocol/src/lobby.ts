@@ -53,6 +53,7 @@ export type RoomSummary = z.infer<typeof roomSummary>;
 
 // --- Client -> Server events -------------------------------------------------
 export const C2S = {
+  orders: 'campaign.orders',
   create: 'lobby.create',
   join: 'lobby.join',
   leave: 'lobby.leave',
@@ -93,6 +94,7 @@ export type SetAutostartPayload = z.infer<typeof setAutostartPayload>;
 
 // --- Server -> Client events -------------------------------------------------
 export const S2C = {
+  campaign: 'campaign.view',
   rooms: 'lobby.rooms',
   state: 'lobby.state',
   started: 'lobby.started',
@@ -107,3 +109,12 @@ export const errorEvent = errorSchema;
 export type RoomsEvent = z.infer<typeof roomsEvent>;
 export type StateEvent = z.infer<typeof stateEvent>;
 export type StartedEvent = z.infer<typeof startedEvent>;
+
+const cell = z.string().regex(/^-?\d{1,3},\d{1,3}$/);
+export const ordersPayload = z.object({
+  session: z.string().min(1).max(64), year: z.number().int().min(1).max(8),
+  plan: z.object({
+    development: z.object({kind:z.enum(['found','base','aa','port','stateOil','concession','charter','charterAlt']),at:cell}).nullable(),
+    move: z.object({kind:z.enum(['march','fly','sail']),at:cell}).nullable()
+  }).nullable(),
+});

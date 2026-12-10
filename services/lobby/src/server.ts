@@ -1,3 +1,4 @@
+import { botPlan, planError, resolveYear, type NationId, type CampaignView } from '@civa/sim-core/campaign';
 /**
  * Lobby transport: a Socket.io server over an HTTP server (with a /health route). Authenticates
  * each socket with a JWT, then binds it to the player's **account** — so a reconnecting socket
@@ -82,8 +83,29 @@ export const createLobbyServer = (deps: LobbyDeps): LobbyServer => {
   // Public room list — private rooms are hidden (joinable only by code/invite).
   const rooms = () => deps.store.list().filter((r) => r.visibility === 'public').map(L.toSummary);
   const broadcastRooms = () => io.emit(lobby.S2C.rooms, { rooms: rooms() });
+  const sendCampaign = (room: RoomRecord) => {
+    if (!room.campaign || !room.orders || !room.sessionId) return;
+    for (const p of room.players.values()) {
+      if (!p.nation || p.isBot) continue;
+      const view: CampaignView = { session: room.sessionId, game: room.campaign,
+        ready: Object.keys(room.orders) as NationId[], mine: room.orders[p.nation as NationId] ?? null };
+      for (const id of p.sockets) io.to(id).emit(lobby.S2C.campaign, view);
+    }
+  };
+  const settle = (room: RoomRecord) => {
+    const game=room.campaign, plans=room.orders;
+    if (!game || !plans || game.finished) return;
+    const humans=[...room.players.values()].filter(p=>!p.isBot);
+    if (!humans.length || !humans.every(p=>plans[p.nation as NationId])) return;
+    for (const f of game.factions) if (!plans[f.nation]) plans[f.nation]=botPlan(game,f);
+    room.campaign=resolveYear(game,plans);
+    room.orders={};
+  };
   const broadcastRoom = (room: RoomRecord) => {
-    if (deps.store.get(room.id)) io.to(room.id).emit(lobby.S2C.state, { room: L.toWire(room) });
+    if (!deps.store.get(room.id)) return;
+    settle(room);
+    io.to(room.id).emit(lobby.S2C.state, { room: L.toWire(room) });
+    sendCampaign(room);
   };
 
   /**
@@ -245,7 +267,25 @@ export const createLobbyServer = (deps: LobbyDeps): LobbyServer => {
         io.to(room.id).emit(lobby.S2C.started, { roomId: room.id, sessionId: room.sessionId! });
       }),
     );
-    socket.on(lobby.C2S.getState, () => sendMyState(socket));
+    socket.on(lobby.C2S.orders, (raw) => guard(() => {
+      const room=deps.store.roomOfAccount(accountId);
+      const n=room?.players.get(accountId)?.nation as NationId | undefined;
+      const p=parse(lobby.ordersPayload,raw);
+      if(!n || !room?.campaign || !room.orders || room.sessionId!==p.session || room.campaign.year!==p.year || room.campaign.finished)
+        throw new ContractError('conflict','Этот ход уже завершён.');
+      if(p.plan){
+        const err=planError(room.campaign,n,p.plan);
+        if(err)throw new ContractError('illegal_action',err);
+        room.orders[n]=p.plan;
+      } else delete room.orders[n];
+      settle(room);
+      sendCampaign(room);
+    }));
+    socket.on(lobby.C2S.getState, () => {
+      sendMyState(socket);
+      const room=deps.store.roomOfAccount(accountId);
+      if (room) sendCampaign(room);
+    });
 
     socket.on('disconnect', () => {
       const room = deps.store.roomOfAccount(accountId);
